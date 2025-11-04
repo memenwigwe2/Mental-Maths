@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Math Challenge Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            padding: 2rem 1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .game-modes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem 2rem;
+        }
+
+        .mode-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .mode-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .mode-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .mode-description {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .mode-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+
+        .mode-features li {
+            padding: 0.3rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .mode-features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .start-button {
+            background: linear-gradient(45deg, #4ade80, #22c55e);
+            color: white;
+            padding: 0.8rem 2rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 25px;
+            display: inline-block;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+        }
+
+        .challenge-card {
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+        }
+
+        .challenge-card .start-button {
+            background: linear-gradient(45deg, #dc2626, #b91c1c);
+        }
+
+        .zen-card {
+            background: linear-gradient(45deg, #8b5cf6, #7c3aed);
+        }
+
+        .difficulty-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem auto;
+            max-width: 800px;
+            text-align: center;
+        }
+
+        .difficulty-info h3 {
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .progression-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .progression-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .progression-item h4 {
+            color: #4ade80;
+            margin-bottom: 0.5rem;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: #ef4444;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .new-badge {
+            background: #10b981;
+        }
+
+        @media (max-width: 768px) {
+            .game-modes {
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+                gap: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .logo {
+                font-size: 3rem;
+            }
+            
+            .mode-card {
+                padding: 1.5rem;
+            }
+            
+            .mode-title {
+                font-size: 1.6rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 1.5rem 0.5rem;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .mode-card {
+                padding: 1.2rem;
+                margin: 0 0.5rem;
+            }
+            
+            .mode-title {
+                font-size: 1.4rem;
+            }
+            
+            .mode-description {
+                font-size: 0.9rem;
+            }
+            
+            .mode-features {
+                font-size: 0.85rem;
+            }
+            
+            .start-button {
+                padding: 0.7rem 1.5rem;
+                font-size: 1rem;
+            }
+            
+            .difficulty-info {
+                margin: 1.5rem auto;
+                padding: 1.5rem;
+            }
+            
+            .progression-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.8rem;
+            }
+            
+            .progression-item {
+                padding: 0.8rem;
+            }
+            
+            .progression-item h4 {
+                font-size: 0.9rem;
+            }
+            
+            .progression-item p {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🧮</div>
+        <h1>Mental Math Challenge Pro</h1>
+        <p class="subtitle">Master arithmetic through progressive difficulty and multiple game modes</p>
+    </div>
+
+    <div class="game-modes">
+        <div class="mode-card" onclick="startMode('classic')">
+            <div class="mode-icon">🎯</div>
+            <div class="mode-title">Classic Mode</div>
+            <div class="mode-description">
+                Endless progression with increasingly challenging calculations. How far can you go?
+            </div>
+            <ul class="mode-features">
+                <li>Progressive difficulty (digits, speed, operations)</li>
+                <li>Addition → Subtraction → Multiplication</li>
+                <li>Score: Highest level reached</li>
+                <li>One mistake resets to Level 1</li>
+            </ul>
+            <button class="start-button">Start Classic</button>
+        </div>
+
+        <div class="mode-card" onclick="startMode('timeattack')">
+            <div class="badge new-badge">HOT</div>
+            <div class="mode-icon">⚡</div>
+            <div class="mode-title">Time Attack</div>
+            <div class="mode-description">
+                60 seconds of rapid-fire calculations. Gain bonus time for each correct answer!
+            </div>
+            <ul class="mode-features">
+                <li>60-second timer</li>
+                <li>+5-10 seconds for each correct answer</li>
+                <li>Quick consecutive problems</li>
+                <li>Score: Total correct answers</li>
+                <li>Adaptive difficulty based on performance</li>
+            </ul>
+            <button class="start-button">Start Attack</button>
+        </div>
+
+        <div class="mode-card zen-card" onclick="startMode('zen')">
+            <div class="mode-icon">🧘</div>
+            <div class="mode-title">Zen Mode</div>
+            <div class="mode-description">
+                Practice at your own pace with customizable difficulty. No pressure, just improvement.
+            </div>
+            <ul class="mode-features">
+                <li>No timer or penalties</li>
+                <li>Choose your difficulty settings</li>
+                <li>Focus on specific operations</li>
+                <li>Perfect for learning</li>
+            </ul>
+            <button class="start-button">Start Zen</button>
+        </div>
+
+        <div class="mode-card challenge-card" onclick="startMode('challenge')">
+            <div class="badge">DAILY</div>
+            <div class="mode-icon">🏆</div>
+            <div class="mode-title">Challenge Mode</div>
+            <div class="mode-description">
+                Take on pre-designed challenges with specific rules and constraints. New challenge daily!
+            </div>
+            <ul class="mode-features">
+                <li>Daily rotating challenges</li>
+                <li>Unique difficulty combinations</li>
+                <li>Leaderboard competition</li>
+                <li>Special achievement rewards</li>
+            </ul>
+            <button class="start-button">Take Challenge</button>
+        </div>
+    </div>
+
+    <div class="difficulty-info">
+        <h3>🎚️ Progressive Difficulty System</h3>
+        <p>Experience multi-dimensional challenges that grow with your skills:</p>
+        
+        <div class="progression-grid">
+            <div class="progression-item">
+                <h4>Speed</h4>
+                <p>Slow → Medium → Fast → Blazing</p>
+            </div>
+            <div class="progression-item">
+                <h4>Quantity</h4>
+                <p>5 → 8 → 12 → 15+ numbers</p>
+            </div>
+            <div class="progression-item">
+                <h4>Duration</h4>
+                <p>10s → 8s → 6s → 4s display time</p>
+            </div>
+            <div class="progression-item">
+                <h4>Operations</h4>
+                <p>Add → Subtract → Multiply → Mixed</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function startMode(mode) {
+            // Store the selected mode in localStorage for the test page
+            localStorage.setItem('gameMode', mode);
+            
+            // Generate today's challenge if it's challenge mode
+            if (mode === 'challenge') {
+                generateDailyChallenge();
+            }
+            
+            // Redirect to the test page
+            window.location.href = `Test.html?mode=${mode}`;
+        }
+
+        function generateDailyChallenge() {
+            const today = new Date().toDateString();
+            const storedDate = localStorage.getItem('challengeDate');
+            
+            // Only generate new challenge if date has changed
+            if (storedDate !== today) {
+                const challenges = [
+                    {
+                        name: "Speed Demon",
+                        description: "3-digit numbers at blazing speed!",
+                        digits: 3,
+                        speed: "blazing",
+                        quantity: 8,
+                        duration: 6,
+                        operations: ["add"]
+                    },
+                    {
+                        name: "Mixed Master",
+                        description: "Addition and subtraction mix",
+                        digits: 2,
+                        speed: "fast",
+                        quantity: 10,
+                        duration: 8,
+                        operations: ["add", "subtract"]
+                    },
+                    {
+                        name: "Multiplication Mayhem",
+                        description: "Quick multiplication challenge",
+                        digits: 2,
+                        speed: "medium",
+                        quantity: 6,
+                        duration: 10,
+                        operations: ["multiply"]
+                    },
+                    {
+                        name: "Endurance Test",
+                        description: "Long sequence of additions",
+                        digits: 2,
+                        speed: "slow",
+                        quantity: 15,
+                        duration: 12,
+                        operations: ["add"]
+                    },
+                    {
+                        name: "Lightning Round",
+                        description: "Fast mixed operations",
+                        digits: 1,
+                        speed: "blazing",
+                        quantity: 12,
+                        duration: 4,
+                        operations: ["add", "subtract", "multiply"]
+                    }
+                ];
+                
+                // Use date as seed for consistent daily challenge
+                const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+                const challengeIndex = dayOfYear % challenges.length;
+                
+                localStorage.setItem('dailyChallenge', JSON.stringify(challenges[challengeIndex]));
+                localStorage.setItem('challengeDate', today);
+            }
+        }
+
+        // Update challenge card with today's challenge
+        window.onload = function() {
+            generateDailyChallenge();
+            const challenge = JSON.parse(localStorage.getItem('dailyChallenge'));
+            if (challenge) {
+                const challengeCard = document.querySelector('.challenge-card .mode-description');
+                challengeCard.textContent = `Today's Challenge: "${challenge.name}" - ${challenge.description}`;
+            }
+        };
+    </script>
+</body>
+</html>

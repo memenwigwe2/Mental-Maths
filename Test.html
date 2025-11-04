@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Math Test Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: white;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .stop-button {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .stop-button:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .game-info {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .countdown {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 6rem;
+            font-weight: bold;
+            color: #4ade80;
+            z-index: 100;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .scrolling-number {
+            position: absolute;
+            font-size: 4rem;
+            font-weight: bold;
+            color: #333;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            white-space: nowrap;
+            transition: color 0.3s ease;
+        }
+
+        .positive { color: #059669; }
+        .negative { color: #dc2626; }
+        .multiply { color: #7c3aed; }
+
+        @keyframes scrollDownSlow {
+            0% { top: -200px; opacity: 0; transform: translateX(-50%) scale(0.7); }
+            20% { opacity: 1; transform: translateX(-50%) scale(1); }
+            80% { opacity: 1; transform: translateX(-50%) scale(1); }
+            100% { top: calc(100vh + 100px); opacity: 0; transform: translateX(-50%) scale(0.7); }
+        }
+
+        @keyframes scrollDownMedium {
+            0% { top: -200px; opacity: 0; transform: translateX(-50%) scale(0.7); }
+            25% { opacity: 1; transform: translateX(-50%) scale(1); }
+            75% { opacity: 1; transform: translateX(-50%) scale(1); }
+            100% { top: calc(100vh + 100px); opacity: 0; transform: translateX(-50%) scale(0.7); }
+        }
+
+        @keyframes scrollDownFast {
+            0% { top: -200px; opacity: 0; transform: translateX(-50%) scale(0.7); }
+            30% { opacity: 1; transform: translateX(-50%) scale(1); }
+            70% { opacity: 1; transform: translateX(-50%) scale(1); }
+            100% { top: calc(100vh + 100px); opacity: 0; transform: translateX(-50%) scale(0.7); }
+        }
+
+        @keyframes scrollDownBlazing {
+            0% { top: -200px; opacity: 0; transform: translateX(-50%) scale(0.7); }
+            40% { opacity: 1; transform: translateX(-50%) scale(1); }
+            60% { opacity: 1; transform: translateX(-50%) scale(1); }
+            100% { top: calc(100vh + 100px); opacity: 0; transform: translateX(-50%) scale(0.7); }
+        }
+
+        .slow { animation: scrollDownSlow 8s linear; }
+        .medium { animation: scrollDownMedium 6s linear; }
+        .fast { animation: scrollDownFast 4s linear; }
+        .blazing { animation: scrollDownBlazing 3s linear; }
+
+        .input-section {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 200;
+            backdrop-filter: blur(10px);
+            border: 2px solid #e5e7eb;
+            min-width: 400px;
+        }
+
+        .input-section h2 {
+            margin-bottom: 1rem;
+            color: #333;
+            font-size: 1.8rem;
+        }
+
+        .equation-display {
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            color: #374151;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .input-section input {
+            padding: 15px;
+            font-size: 1.5rem;
+            border: 3px solid #d1d5db;
+            border-radius: 10px;
+            width: 250px;
+            margin: 1rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-section input:focus {
+            border-color: #4ade80;
+        }
+
+        .submit-button {
+            background: #4ade80;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 0.5rem;
+        }
+
+        .submit-button:hover {
+            background: #22c55e;
+            transform: translateY(-2px);
+        }
+
+        .skip-button {
+            background: #6b7280;
+        }
+
+        .skip-button:hover {
+            background: #4b5563;
+        }
+
+        .result-message {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .correct {
+            color: #16a34a;
+            background: rgba(74, 222, 128, 0.1);
+            border: 2px solid #4ade80;
+        }
+
+        .incorrect {
+            color: #dc2626;
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid #ef4444;
+        }
+
+        .answer-hint {
+            position: fixed;
+            top: 60px;
+            left: 20px;
+            background: rgba(255, 193, 7, 0.9);
+            color: #333;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 150;
+        }
+
+        .mobile-hint-buttons {
+            position: fixed;
+            top: 60px;
+            left: 20px;
+            right: 20px;
+            display: none;
+            gap: 10px;
+            z-index: 150;
+        }
+
+        .mobile-hint-btn {
+            background: rgba(255, 193, 7, 0.95);
+            color: #333;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .mobile-hint-btn:hover {
+            background: rgba(255, 193, 7, 1);
+            transform: translateY(-2px);
+        }
+
+        .mobile-hint-btn:disabled {
+            background: rgba(156, 163, 175, 0.5);
+            color: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .mobile-hint-btn.answer-btn {
+            background: rgba(34, 197, 94, 0.95);
+            color: white;
+        }
+
+        .mobile-hint-btn.answer-btn:hover:not(:disabled) {
+            background: rgba(34, 197, 94, 1);
+        }
+
+        .mobile-hint-btn.answer-btn:disabled {
+            background: rgba(156, 163, 175, 0.5);
+            color: #9ca3af;
+        }
+
+        .answer-reveal {
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            background: rgba(34, 197, 94, 0.95);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            z-index: 250;
+            max-width: 250px;
+            word-wrap: break-word;
+        }
+
+        .timer-display {
+            position: fixed;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 2rem;
+            font-weight: bold;
+            z-index: 150;
+        }
+
+        .timer-warning {
+            background: rgba(239, 68, 68, 0.9);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .score-display {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            z-index: 150;
+        }
+
+        .zen-controls {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .zen-controls select, .zen-controls input {
+            margin: 5px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .instructions {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 100;
+            text-align: center;
+            max-width: 80%;
+        }
+
+        @media (max-width: 768px) {
+            .scrolling-number {
+                font-size: 2.5rem;
+            }
+            
+            .input-section {
+                padding: 2rem;
+                min-width: 300px;
+                width: 90%;
+                left: 5%;
+                transform: translateY(-50%);
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 5px;
+                font-size: 12px;
+            }
+            
+            .top-bar {
+                padding: 8px 15px;
+            }
+            
+            .stop-button {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+        }
+
+        /* Mobile-specific styles for phones */
+        @media (max-width: 480px) {
+            .answer-hint {
+                display: none !important;
+            }
+            
+            .mobile-hint-buttons {
+                display: flex !important;
+            }
+            
+            .input-section {
+                min-width: 280px;
+                width: 95%;
+                left: 2.5%;
+                padding: 1.5rem;
+            }
+            
+            .input-section h2 {
+                font-size: 1.4rem;
+            }
+            
+            .input-section input {
+                width: 200px;
+                font-size: 1.3rem;
+                padding: 12px;
+            }
+            
+            .submit-button {
+                padding: 12px 24px;
+                font-size: 1rem;
+                margin: 0.5rem 0.25rem;
+            }
+            
+            .timer-display {
+                left: 10px;
+                padding: 15px;
+                font-size: 1.5rem;
+            }
+            
+            .score-display {
+                bottom: 10px;
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+            
+            .instructions {
+                bottom: 10px;
+                padding: 12px 20px;
+                font-size: 12px;
+                max-width: 90%;
+            }
+            
+            .zen-controls {
+                width: 90%;
+                left: 5%;
+                transform: translateX(0);
+                padding: 15px;
+            }
+            
+            .zen-controls select,
+            .zen-controls input {
+                width: 100%;
+                margin: 3px 0;
+                padding: 8px;
+                font-size: 14px;
+            }
+            
+            .answer-reveal {
+                right: 10px;
+                left: 10px;
+                transform: translateY(-50%);
+                max-width: none;
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="game-info">
+            <span id="modeDisplay">Classic Mode</span>
+            <span id="levelDisplay">Level 1</span>
+            <span id="difficultyDisplay">1-digit • Slow • 5 numbers</span>
+        </div>
+        <button class="stop-button" onclick="stopTest()">Stop Test</button>
+    </div>
+
+    <div class="answer-hint hidden" id="answerHint">Press ` to show equation, then ` again for answer</div>
+    
+    <!-- Mobile-specific hint buttons -->
+    <div class="mobile-hint-buttons hidden" id="mobileHintButtons">
+        <button class="mobile-hint-btn" id="showEquationBtn" onclick="showEquationMobile()">Show Equation</button>
+        <button class="mobile-hint-btn answer-btn" id="showAnswerBtn" onclick="showAnswerMobile()" disabled>Show Answer</button>
+    </div>
+    <div class="answer-reveal hidden" id="answerReveal"></div>
+    <div class="timer-display hidden" id="timerDisplay">60</div>
+    <div class="countdown hidden" id="countdown">3</div>
+    <div class="score-display hidden" id="scoreDisplay">Score: 0</div>
+    <div class="instructions" id="instructions">Loading...</div>
+
+    <!-- Zen Mode Controls -->
+    <div class="zen-controls hidden" id="zenControls">
+        <h4>Customize Your Practice</h4>
+        <div>
+            <label>Digits:</label>
+            <select id="zenDigits">
+                <option value="1">1-digit</option>
+                <option value="2">2-digit</option>
+                <option value="3">3-digit</option>
+                <option value="4">4-digit</option>
+            </select>
+            
+            <label>Speed:</label>
+            <select id="zenSpeed">
+                <option value="slow">Slow</option>
+                <option value="medium" selected>Medium</option>
+                <option value="fast">Fast</option>
+                <option value="blazing">Blazing</option>
+            </select>
+            
+            <label>Quantity:</label>
+            <input type="number" id="zenQuantity" min="3" max="20" value="8">
+            
+            <label>Operations:</label>
+            <select id="zenOperations">
+                <option value="add">Addition Only</option>
+                <option value="subtract">Addition & Subtraction</option>
+                <option value="multiply">Multiplication Only</option>
+                <option value="mixed">Mixed Operations</option>
+            </select>
+        </div>
+        <button class="submit-button" onclick="startZenRound()">Start Round</button>
+    </div>
+    
+    <div class="input-section hidden" id="inputSection">
+        <h2 id="questionTitle">What's the result?</h2>
+        <div class="equation-display" id="equationDisplay"></div>
+        <input type="number" id="answerInput" placeholder="Enter your answer">
+        <br>
+        <button class="submit-button" onclick="checkAnswer()">Submit</button>
+        <button class="submit-button skip-button hidden" id="skipButton" onclick="skipQuestion()">Skip</button>
+        <div class="result-message hidden" id="resultMessage"></div>
+    </div>
+
+    <script>
+        // Game State
+        let gameMode = 'classic';
+        let currentLevel = 1;
+        let currentScore = 0;
+        let correctAnswer = 0;
+        let numbersGenerated = [];
+        let operationsUsed = [];
+        let gameActive = false;
+        let equationRevealed = false; // Track if equation has been shown
+        let isMobile = window.innerWidth <= 480; // Detect mobile devices
+        
+        // Timing and Animation
+        let numberInterval;
+        let testTimeout;
+        let countdownInterval;
+        let gameTimer;
+        let timeLeft = 60;
+        
+        // Difficulty Settings
+        let currentSettings = {
+            digits: 1,
+            speed: 'slow',
+            quantity: 5,
+            duration: 10,
+            operations: ['add']
+        };
+
+        // Speed configurations
+        const speedConfig = {
+            slow: { interval: 3000, animation: 'slow', duration: 8000 },
+            medium: { interval: 2000, animation: 'medium', duration: 6000 },
+            fast: { interval: 1200, animation: 'fast', duration: 4000 },
+            blazing: { interval: 800, animation: 'blazing', duration: 3000 }
+        };
+
+        // Initialize game based on mode
+        function initializeGame() {
+            const urlParams = new URLSearchParams(window.location.search);
+            gameMode = urlParams.get('mode') || localStorage.getItem('gameMode') || 'classic';
+            
+            document.getElementById('modeDisplay').textContent = 
+                gameMode.charAt(0).toUpperCase() + gameMode.slice(1) + ' Mode';
+            
+            switch(gameMode) {
+                case 'classic':
+                    initClassicMode();
+                    break;
+                case 'timeattack':
+                    initTimeAttackMode();
+                    break;
+                case 'zen':
+                    initZenMode();
+                    break;
+                case 'challenge':
+                    initChallengeMode();
+                    break;
+            }
+        }
+
+        function initClassicMode() {
+            document.getElementById('instructions').textContent = 'Classic Mode: Progress through increasing difficulty. One mistake resets you to Level 1!';
+            // Hide mobile buttons during initial setup
+            if (isMobile) {
+                document.getElementById('mobileHintButtons').classList.add('hidden');
+            }
+            updateDifficultyFromLevel();
+            setTimeout(startCountdown, 2000);
+        }
+
+        function initTimeAttackMode() {
+            document.getElementById('timerDisplay').classList.remove('hidden');
+            document.getElementById('scoreDisplay').classList.remove('hidden');
+            document.getElementById('skipButton').classList.remove('hidden');
+            document.getElementById('instructions').textContent = 'Time Attack: 60 seconds to solve as many as possible! Skip if stuck.';
+            
+            // Hide mobile buttons during initial setup
+            if (isMobile) {
+                document.getElementById('mobileHintButtons').classList.add('hidden');
+            }
+            
+            // Start with easier settings for time attack
+            currentSettings = {
+                digits: 1,
+                speed: 'medium',
+                quantity: 4,
+                duration: 6,
+                operations: ['add']
+            };
+            
+            updateScore();
+            setTimeout(startTimeAttackTimer, 2000);
+        }
+
+        function initZenMode() {
+            document.getElementById('zenControls').classList.remove('hidden');
+            document.getElementById('mobileHintButtons').classList.add('hidden'); // Hide mobile buttons during setup
+            document.getElementById('instructions').textContent = 'Zen Mode: Customize your practice settings and train at your own pace.';
+        }
+
+        function initChallengeMode() {
+            const challenge = JSON.parse(localStorage.getItem('dailyChallenge'));
+            if (challenge) {
+                currentSettings = {
+                    digits: challenge.digits,
+                    speed: challenge.speed,
+                    quantity: challenge.quantity,
+                    duration: challenge.duration,
+                    operations: challenge.operations
+                };
+                
+                // Hide mobile buttons during initial setup
+                if (isMobile) {
+                    document.getElementById('mobileHintButtons').classList.add('hidden');
+                }
+                
+                document.getElementById('instructions').textContent = 
+                    `Daily Challenge: "${challenge.name}" - ${challenge.description}`;
+                updateDifficultyDisplay();
+                setTimeout(startCountdown, 2000);
+            }
+        }
+
+        function updateDifficultyFromLevel() {
+            // Multi-dimensional progression
+            if (currentLevel <= 10) {
+                // Levels 1-10: Addition only, increasing digits and speed
+                currentSettings.operations = ['add'];
+                currentSettings.digits = Math.min(Math.floor((currentLevel - 1) / 2) + 1, 4);
+                currentSettings.speed = ['slow', 'slow', 'medium', 'medium', 'fast', 'fast', 'blazing', 'blazing', 'blazing', 'blazing'][currentLevel - 1] || 'blazing';
+                currentSettings.quantity = Math.min(5 + Math.floor((currentLevel - 1) / 2), 12);
+            } else if (currentLevel <= 20) {
+                // Levels 11-20: Addition and Subtraction
+                currentSettings.operations = ['add', 'subtract'];
+                const subLevel = currentLevel - 10;
+                currentSettings.digits = Math.min(Math.floor((subLevel - 1) / 2) + 2, 4);
+                currentSettings.speed = ['slow', 'medium', 'medium', 'fast', 'fast', 'blazing', 'blazing', 'blazing', 'blazing', 'blazing'][subLevel - 1] || 'blazing';
+                currentSettings.quantity = Math.min(6 + Math.floor((subLevel - 1) / 2), 15);
+            } else if (currentLevel <= 30) {
+                // Levels 21-30: Multiplication
+                currentSettings.operations = ['multiply'];
+                const subLevel = currentLevel - 20;
+                currentSettings.digits = Math.min(Math.floor((subLevel - 1) / 3) + 2, 3);
+                currentSettings.speed = ['slow', 'slow', 'medium', 'medium', 'fast', 'fast', 'blazing', 'blazing', 'blazing', 'blazing'][subLevel - 1] || 'blazing';
+                currentSettings.quantity = Math.min(4 + Math.floor((subLevel - 1) / 2), 10);
+            } else {
+                // Advanced levels: Mixed operations
+                currentSettings.operations = ['add', 'subtract', 'multiply'];
+                currentSettings.digits = Math.min(Math.floor((currentLevel - 20) / 5) + 2, 5);
+                currentSettings.speed = 'blazing';
+                currentSettings.quantity = Math.min(8 + Math.floor((currentLevel - 30) / 3), 20);
+            }
+            
+            updateDifficultyDisplay();
+        }
+
+        function updateDifficultyDisplay() {
+            const opsText = currentSettings.operations.includes('multiply') ? 
+                (currentSettings.operations.length > 1 ? 'Mixed' : 'Multiplication') :
+                (currentSettings.operations.includes('subtract') ? 'Add/Sub' : 'Addition');
+            
+            document.getElementById('levelDisplay').textContent = `Level ${currentLevel}`;
+            document.getElementById('difficultyDisplay').textContent = 
+                `${currentSettings.digits}-digit • ${currentSettings.speed} • ${currentSettings.quantity} numbers • ${opsText}`;
+        }
+
+        function startTimeAttackTimer() {
+            timeLeft = 60;
+            updateTimer();
+            
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                updateTimer();
+                
+                if (timeLeft <= 0) {
+                    endTimeAttack();
+                }
+            }, 1000);
+            
+            startCountdown();
+        }
+
+        function updateTimer() {
+            const timerEl = document.getElementById('timerDisplay');
+            timerEl.textContent = timeLeft;
+            
+            if (timeLeft <= 10) {
+                timerEl.classList.add('timer-warning');
+            } else {
+                timerEl.classList.remove('timer-warning');
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = `Score: ${currentScore}`;
+        }
+
+        function endTimeAttack() {
+            clearInterval(gameTimer);
+            gameActive = false;
+            
+            // Clear any running intervals
+            clearAllIntervals();
+            
+            // Show final score
+            const inputSection = document.getElementById('inputSection');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            inputSection.classList.remove('hidden');
+            document.getElementById('questionTitle').textContent = 'Time Attack Complete!';
+            document.getElementById('equationDisplay').textContent = `Final Score: ${currentScore} correct answers!`;
+            document.getElementById('answerInput').style.display = 'none';
+            document.getElementById('skipButton').style.display = 'none';
+            
+            resultMessage.innerHTML = `
+                <div class="correct">
+                    🎉 Great job! You solved ${currentScore} problems in 60 seconds!<br>
+                    <button class="submit-button" onclick="restartGame()">Play Again</button>
+                </div>
+            `;
+            resultMessage.classList.remove('hidden');
+        }
+
+        function startZenRound() {
+            // Get custom settings
+            currentSettings = {
+                digits: parseInt(document.getElementById('zenDigits').value),
+                speed: document.getElementById('zenSpeed').value,
+                quantity: parseInt(document.getElementById('zenQuantity').value),
+                duration: 10,
+                operations: parseOperations(document.getElementById('zenOperations').value)
+            };
+            
+            document.getElementById('zenControls').classList.add('hidden');
+            document.getElementById('mobileHintButtons').classList.add('hidden'); // Hide mobile buttons during gameplay
+            updateDifficultyDisplay();
+            startCountdown();
+        }
+
+        function parseOperations(opString) {
+            switch(opString) {
+                case 'add': return ['add'];
+                case 'subtract': return ['add', 'subtract'];
+                case 'multiply': return ['multiply'];
+                case 'mixed': return ['add', 'subtract', 'multiply'];
+                default: return ['add'];
+            }
+        }
+
+        function startCountdown() {
+            clearAllIntervals();
+            
+            const countdown = document.getElementById('countdown');
+            const instructions = document.getElementById('instructions');
+            const mobileHintButtons = document.getElementById('mobileHintButtons');
+            
+            // Hide mobile buttons during countdown/game phases
+            mobileHintButtons.classList.add('hidden');
+            
+            countdown.classList.remove('hidden');
+            
+            let count = 3;
+            countdown.textContent = count;
+            
+            countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdown.textContent = count;
+                } else {
+                    countdown.textContent = 'GO!';
+                    setTimeout(() => {
+                        countdown.classList.add('hidden');
+                        startNumberScrolling();
+                    }, 500);
+                    clearInterval(countdownInterval);
+                    countdownInterval = null;
+                }
+            }, 1000);
+        }
+
+        function startNumberScrolling() {
+            clearAllIntervals();
+            
+            // Hide mobile buttons during number scrolling phase
+            if (isMobile) {
+                document.getElementById('mobileHintButtons').classList.add('hidden');
+            }
+            
+            gameActive = true;
+            correctAnswer = 0;
+            numbersGenerated = [];
+            operationsUsed = [];
+            
+            const config = speedConfig[currentSettings.speed];
+            let numbersShown = 0;
+            
+            document.getElementById('instructions').textContent = 'Calculate the result as numbers scroll by!';
+            
+            // Generate first number (always positive)
+            const firstNumber = getRandomNumber(currentSettings.digits);
+            createScrollingNumber(firstNumber, 'add');
+            correctAnswer = firstNumber;
+            numbersGenerated.push(firstNumber);
+            operationsUsed.push('+');
+            numbersShown++;
+            
+            numberInterval = setInterval(() => {
+                if (gameActive && numbersShown < currentSettings.quantity) {
+                    const operation = currentSettings.operations[Math.floor(Math.random() * currentSettings.operations.length)];
+                    const number = getRandomNumber(currentSettings.digits);
+                    
+                    createScrollingNumber(number, operation);
+                    
+                    switch(operation) {
+                        case 'add':
+                            correctAnswer += number;
+                            operationsUsed.push('+');
+                            break;
+                        case 'subtract':
+                            correctAnswer -= number;
+                            operationsUsed.push('-');
+                            break;
+                        case 'multiply':
+                            correctAnswer *= number;
+                            operationsUsed.push('×');
+                            break;
+                    }
+                    
+                    numbersGenerated.push(number);
+                    numbersShown++;
+                }
+                
+                if (numbersShown >= currentSettings.quantity) {
+                    clearInterval(numberInterval);
+                    numberInterval = null;
+                    
+                    // Wait for last number to finish scrolling
+                    setTimeout(() => {
+                        if (gameActive) {
+                            showInputSection();
+                        }
+                    }, config.duration + 1000);
+                }
+            }, config.interval);
+        }
+
+        function createScrollingNumber(number, operation) {
+            const numberElement = document.createElement('div');
+            numberElement.className = `scrolling-number ${speedConfig[currentSettings.speed].animation}`;
+            
+            // Format display based on operation
+            let displayText = '';
+            let className = '';
+            
+            if (operation === 'add' && operationsUsed.length > 0) {
+                displayText = `+${number}`;
+                className = 'positive';
+            } else if (operation === 'subtract') {
+                displayText = `-${number}`;
+                className = 'negative';
+            } else if (operation === 'multiply') {
+                displayText = `×${number}`;
+                className = 'multiply';
+            } else {
+                displayText = number.toString();
+                className = 'positive';
+            }
+            
+            numberElement.textContent = displayText;
+            numberElement.classList.add(className);
+            
+            // Wide horizontal spread
+            const randomOffset = (Math.random() - 0.5) * window.innerWidth * 0.7;
+            numberElement.style.left = `calc(50% + ${randomOffset}px)`;
+            
+            // Vertical offset
+            const verticalOffset = (Math.random() - 0.5) * 100;
+            numberElement.style.top = `${-200 + verticalOffset}px`;
+            
+            document.body.appendChild(numberElement);
+            
+            // Cleanup
+            setTimeout(() => {
+                if (numberElement.parentNode) {
+                    document.body.removeChild(numberElement);
+                }
+            }, speedConfig[currentSettings.speed].duration + 1000);
+        }
+
+        function getRandomNumber(digits) {
+            const min = digits === 1 ? 1 : Math.pow(10, digits - 1);
+            const max = Math.pow(10, digits) - 1;
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function showInputSection() {
+            const inputSection = document.getElementById('inputSection');
+            const answerHint = document.getElementById('answerHint');
+            const mobileHintButtons = document.getElementById('mobileHintButtons');
+            const equationDisplay = document.getElementById('equationDisplay');
+            const answerInput = document.getElementById('answerInput');
+            
+            // Reset equation reveal state for new question
+            equationRevealed = false;
+            
+            // Hide the equation display since user can reveal with backtick or mobile buttons
+            equationDisplay.style.display = 'none';
+            
+            inputSection.classList.remove('hidden');
+            
+            // Show appropriate hint system based on device - ONLY during answer phase
+            if (isMobile) {
+                mobileHintButtons.classList.remove('hidden');
+                // Reset mobile buttons for new question
+                const showEquationBtn = document.getElementById('showEquationBtn');
+                const showAnswerBtn = document.getElementById('showAnswerBtn');
+                
+                showEquationBtn.disabled = false;
+                showEquationBtn.textContent = 'Show Equation';
+                showAnswerBtn.disabled = true; // Start disabled and grey
+                showAnswerBtn.textContent = 'Show Answer';
+            } else {
+                answerHint.classList.remove('hidden');
+            }
+            
+            answerInput.value = '';
+            answerInput.focus();
+            answerInput.style.display = 'block';
+            
+            document.getElementById('instructions').textContent = 'Enter the result of all the numbers that scrolled by.';
+        }
+
+        function checkAnswer() {
+            const userAnswer = parseInt(document.getElementById('answerInput').value);
+            const resultMessage = document.getElementById('resultMessage');
+            
+            if (isNaN(userAnswer)) {
+                alert('Please enter a valid number');
+                return;
+            }
+            
+            resultMessage.classList.remove('hidden', 'correct', 'incorrect');
+            
+            if (userAnswer === correctAnswer) {
+                handleCorrectAnswer();
+            } else {
+                handleIncorrectAnswer();
+            }
+        }
+
+        function handleCorrectAnswer() {
+            const resultMessage = document.getElementById('resultMessage');
+            
+            if (gameMode === 'timeattack') {
+                currentScore++;
+                
+                // Add time bonus for correct answer (5-10 seconds)
+                const timeBonus = Math.floor(Math.random() * 6) + 5; // 5-10 seconds
+                timeLeft = Math.min(timeLeft + timeBonus, 99); // Cap at 99 seconds
+                updateTimer();
+                
+                updateScore();
+                
+                // Adapt difficulty in time attack
+                if (currentScore % 5 === 0) {
+                    adaptTimeAttackDifficulty();
+                }
+                
+                resultMessage.innerHTML = `
+                    <div style="color: #16a34a;">
+                        <strong>Correct! +1 point</strong><br>
+                        <span style="color: #059669; font-size: 1.2rem;">⏰ +${timeBonus} seconds!</span>
+                    </div>
+                `;
+                resultMessage.classList.add('correct');
+                
+                setTimeout(() => {
+                    hideInputSection();
+                    setTimeout(startCountdown, 500);
+                }, 1200);
+                
+            } else if (gameMode === 'zen') {
+                resultMessage.textContent = `Correct! The answer was ${correctAnswer}`;
+                resultMessage.classList.add('correct');
+                
+                setTimeout(() => {
+                    hideInputSection();
+                    document.getElementById('zenControls').classList.remove('hidden');
+                    document.getElementById('mobileHintButtons').classList.add('hidden'); // Hide mobile buttons when returning to zen controls
+                    document.getElementById('instructions').textContent = 'Great job! Ready for another round?';
+                }, 2000);
+                
+            } else { // classic or challenge
+                const nextLevel = currentLevel + 1;
+                resultMessage.textContent = `Correct! Advancing to Level ${nextLevel}`;
+                resultMessage.classList.add('correct');
+                
+                setTimeout(() => {
+                    if (gameMode === 'challenge') {
+                        // Challenge mode completes after one round
+                        resultMessage.innerHTML = `
+                            <div class="correct">
+                                🏆 Challenge Complete!<br>
+                                You successfully completed today's challenge!<br>
+                                <button class="submit-button" onclick="goHome()">Return Home</button>
+                            </div>
+                        `;
+                    } else {
+                        currentLevel = nextLevel;
+                        updateDifficultyFromLevel();
+                        hideInputSection();
+                        setTimeout(startCountdown, 1000);
+                    }
+                }, 2500);
+            }
+        }
+
+        function handleIncorrectAnswer() {
+            const resultMessage = document.getElementById('resultMessage');
+            
+            if (gameMode === 'timeattack') {
+                // Just show correct answer and continue
+                resultMessage.textContent = `Incorrect. Answer was ${correctAnswer}`;
+                resultMessage.classList.add('incorrect');
+                
+                setTimeout(() => {
+                    hideInputSection();
+                    setTimeout(startCountdown, 500);
+                }, 1500);
+                
+            } else if (gameMode === 'zen') {
+                resultMessage.textContent = `Incorrect. The answer was ${correctAnswer}. Try again!`;
+                resultMessage.classList.add('incorrect');
+                
+                setTimeout(() => {
+                    hideInputSection();
+                    document.getElementById('zenControls').classList.remove('hidden');
+                    document.getElementById('mobileHintButtons').classList.add('hidden'); // Hide mobile buttons when returning to zen controls
+                    document.getElementById('instructions').textContent = 'No worries! Ready for another round?';
+                }, 2000);
+                
+            } else { // classic
+                resultMessage.textContent = `Incorrect! Answer was ${correctAnswer}. Restarting from Level 1.`;
+                resultMessage.classList.add('incorrect');
+                
+                setTimeout(() => {
+                    currentLevel = 1;
+                    updateDifficultyFromLevel();
+                    hideInputSection();
+                    setTimeout(startCountdown, 1000);
+                }, 2500);
+            }
+        }
+
+        function skipQuestion() {
+            if (gameMode === 'timeattack') {
+                hideInputSection();
+                setTimeout(startCountdown, 500);
+            }
+        }
+
+        function adaptTimeAttackDifficulty() {
+            // Gradually increase difficulty in time attack mode
+            if (currentScore <= 10) {
+                currentSettings.digits = 1;
+                currentSettings.operations = ['add'];
+            } else if (currentScore <= 20) {
+                currentSettings.digits = 2;
+                currentSettings.operations = ['add'];
+            } else if (currentScore <= 30) {
+                currentSettings.digits = 2;
+                currentSettings.operations = ['add', 'subtract'];
+            } else {
+                currentSettings.digits = 2;
+                currentSettings.operations = ['add', 'subtract', 'multiply'];
+            }
+            
+            updateDifficultyDisplay();
+        }
+
+        function hideInputSection() {
+            const inputSection = document.getElementById('inputSection');
+            const resultMessage = document.getElementById('resultMessage');
+            const answerHint = document.getElementById('answerHint');
+            const mobileHintButtons = document.getElementById('mobileHintButtons');
+            const answerReveal = document.getElementById('answerReveal');
+            
+            inputSection.classList.add('hidden');
+            resultMessage.classList.add('hidden');
+            answerHint.classList.add('hidden');
+            mobileHintButtons.classList.add('hidden');
+            answerReveal.classList.add('hidden');
+            
+            // Reset equation reveal state
+            equationRevealed = false;
+            
+            clearAllIntervals();
+        }
+
+        function clearAllIntervals() {
+            if (numberInterval) {
+                clearInterval(numberInterval);
+                numberInterval = null;
+            }
+            if (testTimeout) {
+                clearTimeout(testTimeout);
+                testTimeout = null;
+            }
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+        }
+
+        function stopTest() {
+            clearAllIntervals();
+            if (gameTimer) {
+                clearInterval(gameTimer);
+            }
+            gameActive = false;
+            
+            // Remove all scrolling numbers
+            const scrollingNumbers = document.querySelectorAll('.scrolling-number');
+            scrollingNumbers.forEach(num => {
+                if (num.parentNode) {
+                    num.parentNode.removeChild(num);
+                }
+            });
+            
+            goHome();
+        }
+
+        function goHome() {
+            window.location.href = 'Home.html';
+        }
+
+        function restartGame() {
+            currentLevel = 1;
+            currentScore = 0;
+            hideInputSection();
+            
+            if (gameMode === 'timeattack') {
+                initTimeAttackMode();
+            } else {
+                initClassicMode();
+            }
+        }
+
+        // Mobile-specific hint functions
+        function showEquationMobile() {
+            const answerReveal = document.getElementById('answerReveal');
+            const showEquationBtn = document.getElementById('showEquationBtn');
+            const showAnswerBtn = document.getElementById('showAnswerBtn');
+            
+            let equationString = numbersGenerated[0].toString();
+            for (let i = 1; i < numbersGenerated.length; i++) {
+                equationString += ` ${operationsUsed[i]} ${numbersGenerated[i]}`;
+            }
+            equationString += ' = ?';
+            
+            answerReveal.innerHTML = `
+                <strong>Equation:</strong><br>
+                <div style="font-size: 16px; font-family: 'Courier New', monospace; margin: 10px 0;">
+                    ${equationString}
+                </div>
+            `;
+            answerReveal.classList.remove('hidden');
+            
+            // Update button states - equation used, now enable answer button
+            showEquationBtn.disabled = true;
+            showEquationBtn.textContent = 'Equation Shown';
+            showAnswerBtn.disabled = false; // Enable the answer button
+            equationRevealed = true;
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                answerReveal.classList.add('hidden');
+            }, 5000);
+        }
+
+        function showAnswerMobile() {
+            const answerReveal = document.getElementById('answerReveal');
+            const showAnswerBtn = document.getElementById('showAnswerBtn');
+            
+            // Only allow if equation has been revealed
+            if (!equationRevealed) return;
+            
+            let equationString = numbersGenerated[0].toString();
+            for (let i = 1; i < numbersGenerated.length; i++) {
+                equationString += ` ${operationsUsed[i]} ${numbersGenerated[i]}`;
+            }
+            
+            answerReveal.innerHTML = `
+                <strong>Answer: ${correctAnswer}</strong><br>
+                <div style="font-size: 14px; font-family: 'Courier New', monospace; margin: 8px 0; color: rgba(255,255,255,0.9);">
+                    ${equationString} = ${correctAnswer}
+                </div>
+            `;
+            answerReveal.classList.remove('hidden');
+            
+            // Keep button enabled and available for repeated use
+            showAnswerBtn.textContent = 'Show Answer';
+            
+            // Auto-hide after 4 seconds, but keep button clickable
+            setTimeout(() => {
+                answerReveal.classList.add('hidden');
+                // Button remains enabled and can be clicked again
+            }, 4000);
+        }
+
+        // Answer reveal with backtick - Two step process
+        document.addEventListener('keydown', function(e) {
+            if (e.key === '`' || e.key === '~') {
+                const inputSection = document.getElementById('inputSection');
+                const answerReveal = document.getElementById('answerReveal');
+                
+                if (!inputSection.classList.contains('hidden')) {
+                    if (!equationRevealed) {
+                        // First press: Show just the equation
+                        let equationString = numbersGenerated[0].toString();
+                        for (let i = 1; i < numbersGenerated.length; i++) {
+                            equationString += ` ${operationsUsed[i]} ${numbersGenerated[i]}`;
+                        }
+                        equationString += ' = ?';
+                        
+                        answerReveal.innerHTML = `
+                            <strong>Equation:</strong><br>
+                            <div style="font-size: 16px; font-family: 'Courier New', monospace; margin: 10px 0;">
+                                ${equationString}
+                            </div>
+                            <small>Press \` again to see answer</small>
+                        `;
+                        answerReveal.classList.remove('hidden');
+                        equationRevealed = true;
+                        
+                        // Auto-hide after 4 seconds
+                        setTimeout(() => {
+                            answerReveal.classList.add('hidden');
+                        }, 4000);
+                        
+                    } else {
+                        // Second press: Show the answer
+                        let equationString = numbersGenerated[0].toString();
+                        for (let i = 1; i < numbersGenerated.length; i++) {
+                            equationString += ` ${operationsUsed[i]} ${numbersGenerated[i]}`;
+                        }
+                        
+                        answerReveal.innerHTML = `
+                            <strong>Answer: ${correctAnswer}</strong><br>
+                            <div style="font-size: 14px; font-family: 'Courier New', monospace; margin: 8px 0; color: rgba(255,255,255,0.9);">
+                                ${equationString} = ${correctAnswer}
+                            </div>
+                        `;
+                        answerReveal.classList.remove('hidden');
+                        
+                        // Auto-hide after 3 seconds
+                        setTimeout(() => {
+                            answerReveal.classList.add('hidden');
+                        }, 3000);
+                    }
+                }
+            }
+        });
+
+        // Enter key to submit
+        document.getElementById('answerInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Initialize game when page loads
+        window.onload = function() {
+            // Update mobile detection on window resize
+            window.addEventListener('resize', () => {
+                isMobile = window.innerWidth <= 480;
+            });
+            
+            // Ensure mobile buttons start hidden
+            if (isMobile) {
+                document.getElementById('mobileHintButtons').classList.add('hidden');
+            }
+            
+            initializeGame();
+        };
+    </script>
+</body>
+</html>
